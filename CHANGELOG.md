@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Unit tests for inventory, cash shifts and sales aggregates, and HTTP acceptance tests for the main scenarios.
+
 ### Planned
 
 - Cross-context rules (a sale reduces stock, a purchase updates the history) with domain events.
