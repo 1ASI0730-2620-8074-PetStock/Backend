@@ -1,5 +1,7 @@
 @baseUrl = http://localhost:5238
 
+# Use a local test database. Register a new user and run IAM 12 to obtain a token before protected requests.
+
 ### ===== IAM =====
 
 ### IAM 1. Sign up (201)
@@ -76,23 +78,52 @@ Accept-Language: es
 }
 
 
+### IAM 12. Sign in (201)
+POST {{baseUrl}}/api/v1/sessions
+Content-Type: application/json
+Accept-Language: en
+
+
+{
+  "email": "eduardo@petstock.pe",
+  "password": "123456"
+}
+
+> {%
+    if (response.status === 201 && response.body.token) {
+        client.global.set("token", response.body.token);
+    } else {
+        client.global.clear("token");
+    }
+%}
+
+
+### IAM. Request without token (401)
+GET {{baseUrl}}/api/v1/products
+Accept: application/json
+
+
 ### IAM 6. Get all users (200)
 GET {{baseUrl}}/api/v1/users
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### IAM 7. Get user by id (200)
 GET {{baseUrl}}/api/v1/users/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### IAM 8. User not found (404)
 GET {{baseUrl}}/api/v1/users/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### IAM 9. Update user (200)
 PUT {{baseUrl}}/api/v1/users/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -107,6 +138,7 @@ Accept-Language: en
 
 ### IAM 10. Update with the email of another user in Spanish (409)
 PUT {{baseUrl}}/api/v1/users/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -121,6 +153,7 @@ Accept-Language: es
 
 ### IAM 11. Update user not found in Spanish (404)
 PUT {{baseUrl}}/api/v1/users/999
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -130,18 +163,6 @@ Accept-Language: es
   "lastName": "Nadie",
   "email": "nadie@petstock.pe",
   "phone": ""
-}
-
-
-### IAM 12. Sign in (201)
-POST {{baseUrl}}/api/v1/sessions
-Content-Type: application/json
-Accept-Language: en
-
-
-{
-  "email": "eduardo@petstock.pe",
-  "password": "123456"
 }
 
 
@@ -183,11 +204,13 @@ Accept-Language: es
 
 ### IAM 16. Get session by id (200)
 GET {{baseUrl}}/api/v1/sessions/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### IAM 17. Session not found (404)
 GET {{baseUrl}}/api/v1/sessions/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
@@ -195,6 +218,7 @@ Accept: application/json
 
 ### P1. Create preferences (201)
 POST {{baseUrl}}/api/v1/preferences
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -207,6 +231,7 @@ Accept-Language: en
 
 ### P2. Duplicate for the same user in Spanish (409)
 POST {{baseUrl}}/api/v1/preferences
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -219,6 +244,7 @@ Accept-Language: es
 
 ### P3. Invalid language in Spanish (400)
 POST {{baseUrl}}/api/v1/preferences
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -231,14 +257,17 @@ Accept-Language: es
 
 ### P4. Get all (200)
 GET {{baseUrl}}/api/v1/preferences
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### P5. Get by id (200)
 GET {{baseUrl}}/api/v1/preferences/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### P6. Update (200)
 PUT {{baseUrl}}/api/v1/preferences/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -250,6 +279,7 @@ Accept-Language: en
 
 ### P7. Update not found in Spanish (404)
 PUT {{baseUrl}}/api/v1/preferences/999
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -262,6 +292,7 @@ Accept-Language: es
 ### ===== Catalog =====
 ### Create a supplier (201)
 POST {{baseUrl}}/api/v1/suppliers
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -274,6 +305,7 @@ Accept-Language: en
 
 ### Supplier without company name in Spanish (400)
 POST {{baseUrl}}/api/v1/suppliers
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -284,18 +316,22 @@ Accept-Language: es
 
 ### Get all suppliers (200)
 GET {{baseUrl}}/api/v1/suppliers
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Get supplier by id (200)
 GET {{baseUrl}}/api/v1/suppliers/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Supplier not found (404)
 GET {{baseUrl}}/api/v1/suppliers/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Create a product (201)
 POST {{baseUrl}}/api/v1/products
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -309,6 +345,7 @@ Accept-Language: en
 
 ### Product with a negative price in Spanish (400)
 POST {{baseUrl}}/api/v1/products
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -321,6 +358,7 @@ Accept-Language: es
 
 ### Product with a category that does not exist (400)
 POST {{baseUrl}}/api/v1/products
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -333,6 +371,7 @@ Accept-Language: en
 
 ### Product with a supplier that does not exist in Spanish (400)
 POST {{baseUrl}}/api/v1/products
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -345,17 +384,21 @@ Accept-Language: es
 
 ### Get all products (200)
 GET {{baseUrl}}/api/v1/products
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Get product by id (200)
 GET {{baseUrl}}/api/v1/products/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Product not found (404)
 GET {{baseUrl}}/api/v1/products/999
+Authorization: Bearer {{token}}
 Accept: application/json
 ### 1. Create a category (201)
 POST {{baseUrl}}/api/v1/categories
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -366,6 +409,7 @@ Accept-Language: en
 
 ### 2. Duplicate in English (409)
 POST {{baseUrl}}/api/v1/categories
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -376,6 +420,7 @@ Accept-Language: en
 
 ### 3. Duplicate in Spanish (409)
 POST {{baseUrl}}/api/v1/categories
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -386,6 +431,7 @@ Accept-Language: es
 
 ### 4. Missing name in Spanish (400)
 POST {{baseUrl}}/api/v1/categories
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -396,19 +442,23 @@ Accept-Language: es
 
 ### 5. Get all (200)
 GET {{baseUrl}}/api/v1/categories
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### 6. Get by id (200)
 GET {{baseUrl}}/api/v1/categories/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### 7. Not found (404)
 GET {{baseUrl}}/api/v1/categories/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### ===== Inventory =====
 ### Create the stock of product 1 (201)
 POST {{baseUrl}}/api/v1/inventories
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -420,6 +470,7 @@ Accept-Language: en
 
 ### Duplicate stock of product 1 (409)
 POST {{baseUrl}}/api/v1/inventories
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -431,6 +482,7 @@ Accept-Language: en
 
 ### Duplicate stock of product 1 in Spanish (409)
 POST {{baseUrl}}/api/v1/inventories
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -442,6 +494,7 @@ Accept-Language: es
 
 ### Negative stock in Spanish (400)
 POST {{baseUrl}}/api/v1/inventories
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -453,18 +506,22 @@ Accept-Language: es
 
 ### Get all inventories (200)
 GET {{baseUrl}}/api/v1/inventories
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Get inventory by id (200)
 GET {{baseUrl}}/api/v1/inventories/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Inventory not found (404)
 GET {{baseUrl}}/api/v1/inventories/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Update the stock of inventory 1 (200)
 PUT {{baseUrl}}/api/v1/inventories/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -475,6 +532,7 @@ Accept-Language: en
 
 ### Update an inventory that does not exist in Spanish (404)
 PUT {{baseUrl}}/api/v1/inventories/999
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -485,6 +543,7 @@ Accept-Language: es
 
 ### Update with a negative minimum in Spanish (400)
 PUT {{baseUrl}}/api/v1/inventories/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -495,6 +554,7 @@ Accept-Language: es
 
 ### Create a stock alert (201)
 POST {{baseUrl}}/api/v1/stock-alerts
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -505,6 +565,7 @@ Accept-Language: en
 
 ### Stock alert with an invalid level in Spanish (400)
 POST {{baseUrl}}/api/v1/stock-alerts
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -515,19 +576,23 @@ Accept-Language: es
 
 ### Get all stock alerts (200)
 GET {{baseUrl}}/api/v1/stock-alerts
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Get stock alert by id (200)
 GET {{baseUrl}}/api/v1/stock-alerts/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Stock alert not found (404)
 GET {{baseUrl}}/api/v1/stock-alerts/999
+Authorization: Bearer {{token}}
 Accept: application/json
 ### ===== Sales =====
 
 ### Sales 1. Create a sale with two items (201)
 POST {{baseUrl}}/api/v1/sales
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -551,6 +616,7 @@ Accept-Language: en
 
 ### Sales 2. Sale without items in Spanish (400)
 POST {{baseUrl}}/api/v1/sales
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -563,6 +629,7 @@ Accept-Language: es
 
 ### Sales 3. Item with quantity zero in English (400)
 POST {{baseUrl}}/api/v1/sales
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -581,18 +648,22 @@ Accept-Language: en
 
 ### Sales 4. Get all sales (200)
 GET {{baseUrl}}/api/v1/sales
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Sales 5. Get sale by id (200)
 GET {{baseUrl}}/api/v1/sales/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Sales 6. Sale not found (404)
 GET {{baseUrl}}/api/v1/sales/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Sales 7. Create a sale with a customer (201)
 POST {{baseUrl}}/api/v1/sales
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -611,12 +682,15 @@ Accept-Language: en
 
 ### Sales 8. Delete sale (204)
 DELETE {{baseUrl}}/api/v1/sales/2
+Authorization: Bearer {{token}}
 
 ### Sales 9. Delete sale again (404)
 DELETE {{baseUrl}}/api/v1/sales/2
+Authorization: Bearer {{token}}
 
 ### Payments 1. Pay sale 1 (201)
 POST {{baseUrl}}/api/v1/payments
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -628,6 +702,7 @@ Accept-Language: en
 
 ### Payments 2. Sale not found in Spanish (404)
 POST {{baseUrl}}/api/v1/payments
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -639,6 +714,7 @@ Accept-Language: es
 
 ### Payments 3. Amount zero (400)
 POST {{baseUrl}}/api/v1/payments
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -650,14 +726,17 @@ Accept-Language: en
 
 ### Payments 4. Get all payments (200)
 GET {{baseUrl}}/api/v1/payments
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Payments 5. Get payment by id (200)
 GET {{baseUrl}}/api/v1/payments/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Payments 6. Payment not found (404)
 GET {{baseUrl}}/api/v1/payments/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
@@ -665,6 +744,7 @@ Accept: application/json
 
 ### Customers 1. Create a customer (201)
 POST {{baseUrl}}/api/v1/customers
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -677,6 +757,7 @@ Accept-Language: en
 
 ### Customers 2. Duplicated email in English (409)
 POST {{baseUrl}}/api/v1/customers
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -689,6 +770,7 @@ Accept-Language: en
 
 ### Customers 3. Duplicated email in Spanish (409)
 POST {{baseUrl}}/api/v1/customers
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -699,6 +781,7 @@ Accept-Language: es
 
 ### Customers 4. Missing name in Spanish (400)
 POST {{baseUrl}}/api/v1/customers
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -709,6 +792,7 @@ Accept-Language: es
 
 ### Customers 5. Customer without email (201)
 POST {{baseUrl}}/api/v1/customers
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -720,18 +804,22 @@ Accept-Language: en
 
 ### Customers 6. Get all customers (200)
 GET {{baseUrl}}/api/v1/customers
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Customers 7. Get customer by id (200)
 GET {{baseUrl}}/api/v1/customers/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Customers 8. Customer not found (404)
 GET {{baseUrl}}/api/v1/customers/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Purchase history 1. Save sale in customer history (201)
 POST {{baseUrl}}/api/v1/purchase-history-entries
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -743,6 +831,7 @@ Accept-Language: en
 
 ### Purchase history 2. Customer not found (404)
 POST {{baseUrl}}/api/v1/purchase-history-entries
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -754,6 +843,7 @@ Accept-Language: es
 
 ### Purchase history 3. Invalid sale id (400)
 POST {{baseUrl}}/api/v1/purchase-history-entries
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -765,20 +855,24 @@ Accept-Language: en
 
 ### Purchase history 4. Get all entries (200)
 GET {{baseUrl}}/api/v1/purchase-history-entries
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Purchase history 5. Get entry by id (200)
 GET {{baseUrl}}/api/v1/purchase-history-entries/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Purchase history 6. Entry not found (404)
 GET {{baseUrl}}/api/v1/purchase-history-entries/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### ===== Purchasing =====
 
 ### Purchasing 1. Create purchase (201)
 POST {{baseUrl}}/api/v1/purchases
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -792,21 +886,25 @@ Accept-Language: en
 
 ### Purchasing 2. Get all purchases (200)
 GET {{baseUrl}}/api/v1/purchases
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Purchasing 3. Get purchase by id (200)
 GET {{baseUrl}}/api/v1/purchases/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Purchasing 4. Purchase not found (404)
 GET {{baseUrl}}/api/v1/purchases/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Purchasing 5. Create goods receipt (201)
 POST {{baseUrl}}/api/v1/goods-receipts
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -818,26 +916,31 @@ Accept-Language: en
 
 ### Purchasing 6. Get all goods receipts (200)
 GET {{baseUrl}}/api/v1/goods-receipts
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Purchasing 7. Get goods receipt by id (200)
 GET {{baseUrl}}/api/v1/goods-receipts/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Purchasing 8. Goods receipt not found (404)
 GET {{baseUrl}}/api/v1/goods-receipts/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Purchasing 9. Delete purchase (204)
 DELETE {{baseUrl}}/api/v1/purchases/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Purchasing 10. Purchase not found after delete (404)
 GET {{baseUrl}}/api/v1/purchases/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
@@ -845,6 +948,7 @@ Accept: application/json
 
 ### Cash 1. Open a cash shift (201)
 POST {{baseUrl}}/api/v1/cash-shifts
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -857,6 +961,7 @@ Accept-Language: en
 
 ### Cash 2. Second open shift for the same user in Spanish (409)
 POST {{baseUrl}}/api/v1/cash-shifts
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -869,6 +974,7 @@ Accept-Language: es
 
 ### Cash 3. Negative opening amount in Spanish (400)
 POST {{baseUrl}}/api/v1/cash-shifts
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -881,21 +987,25 @@ Accept-Language: es
 
 ### Cash 4. Get all cash shifts (200)
 GET {{baseUrl}}/api/v1/cash-shifts
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Cash 5. Get cash shift by id (200)
 GET {{baseUrl}}/api/v1/cash-shifts/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Cash 6. Cash shift not found (404)
 GET {{baseUrl}}/api/v1/cash-shifts/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Cash 7. Close the cash shift (200)
 PUT {{baseUrl}}/api/v1/cash-shifts/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -907,6 +1017,7 @@ Accept-Language: en
 
 ### Cash 8. Close it again in English (409)
 PUT {{baseUrl}}/api/v1/cash-shifts/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -918,6 +1029,7 @@ Accept-Language: en
 
 ### Cash 9. Close it again in Spanish (409)
 PUT {{baseUrl}}/api/v1/cash-shifts/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -929,6 +1041,7 @@ Accept-Language: es
 
 ### Cash 10. Close a shift that does not exist (404)
 PUT {{baseUrl}}/api/v1/cash-shifts/999
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -940,6 +1053,7 @@ Accept-Language: es
 
 ### Cash 11. Create the reconciliation (201)
 POST {{baseUrl}}/api/v1/cash-reconciliations
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -953,6 +1067,7 @@ Accept-Language: en
 
 ### Cash 12. Duplicated reconciliation in Spanish (409)
 POST {{baseUrl}}/api/v1/cash-reconciliations
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 
@@ -966,6 +1081,7 @@ Accept-Language: es
 
 ### Cash 13. Reconciliation for a shift that does not exist (404)
 POST {{baseUrl}}/api/v1/cash-reconciliations
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -979,16 +1095,19 @@ Accept-Language: en
 
 ### Cash 14. Get all reconciliations (200)
 GET {{baseUrl}}/api/v1/cash-reconciliations
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Cash 15. Get reconciliation by id (200)
 GET {{baseUrl}}/api/v1/cash-reconciliations/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Cash 16. Reconciliation not found (404)
 GET {{baseUrl}}/api/v1/cash-reconciliations/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
@@ -998,6 +1117,7 @@ Accept: application/json
 
 ### Analytics 1. Create report (201)
 POST {{baseUrl}}/api/v1/reports
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: en
 
@@ -1010,21 +1130,25 @@ Accept-Language: en
 
 ### Analytics 2. Get all reports (200)
 GET {{baseUrl}}/api/v1/reports
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Analytics 3. Get report by id (200)
 GET {{baseUrl}}/api/v1/reports/1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Analytics 4. Report not found (404)
 GET {{baseUrl}}/api/v1/reports/999
+Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Analytics 5. Invalid report in Spanish (400)
 POST {{baseUrl}}/api/v1/reports
+Authorization: Bearer {{token}}
 Content-Type: application/json
 Accept-Language: es
 

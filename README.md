@@ -52,6 +52,19 @@ dotnet run --project PetStock.API --launch-profile http
 
 The database and its tables are created on startup from the EF Core migrations (`Database.Migrate()`). No SQL scripts are needed. Sample requests for every context are in `PetStock.API/PetStock.API.http`.
 
+
+## Tests
+
+```bash
+# Unit and acceptance tests
+dotnet test
+
+# Only unit tests (no backend needed)
+dotnet test --filter "Category!=Acceptance"
+
+# Only acceptance tests (backend must be running)
+dotnet test --filter "Category=Acceptance"
+```
 ## Responses
 
 | Code | When |

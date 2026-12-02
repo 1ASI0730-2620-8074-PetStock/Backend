@@ -9,7 +9,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Planned
 
 - Cross-context rules (a sale reduces stock, a purchase updates the history) with domain events.
-- Authentication with JWT and password hashing.
+
+## [2.0.0] - 2026-12-01
+
+### Changed
+
+- **Breaking:** every endpoint except `POST /api/v1/users` (sign up) and `POST /api/v1/sessions` (sign in) now requires the `Authorization: Bearer <token>` header and answers 401 without it.
+- Passwords are stored as BCrypt hashes. Accounts created before this version keep a plain text password and can no longer sign in.
+
+### Added
+
+- Password hashing with BCrypt and JWT generation and validation; the sign in returns a token valid for 8 hours.
+- Production secret read from the `TokenSettings__Secret` environment variable.
+- Unit tests for inventory, cash shifts and sales aggregates, and HTTP acceptance tests for the main scenarios.
 
 ## [1.0.0] - 2026-11-13
 
