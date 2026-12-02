@@ -9,11 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Unit tests for inventory, cash shifts and sales aggregates, and HTTP acceptance tests for the main scenarios.
+- Password hashing with BCrypt and JWT authentication for every endpoint except sign up and sign in.
 
 ### Planned
 
 - Cross-context rules (a sale reduces stock, a purchase updates the history) with domain events.
-- Authentication with JWT and password hashing.
 
 ## [1.0.0] - 2026-11-13
 

@@ -13,10 +13,16 @@ using PetStock.API.Catalog.Application.Services;
 using PetStock.API.Catalog.Domain.Repositories;
 using PetStock.API.Catalog.Infrastructure.Persistence.EFC.Repositories;
 using PetStock.API.IAM.Application.Internal.CommandServices;
+using PetStock.API.IAM.Application.Internal.OutboundServices;
 using PetStock.API.IAM.Application.Internal.QueryServices;
 using PetStock.API.IAM.Application.Services;
 using PetStock.API.IAM.Domain.Repositories;
 using PetStock.API.IAM.Infrastructure.Persistence.EFC.Repositories;
+using PetStock.API.IAM.Infrastructure.Hashing.BCrypt.Services;
+using PetStock.API.IAM.Infrastructure.Tokens.Jwt.Configuration;
+using PetStock.API.IAM.Infrastructure.Tokens.Jwt.Services;
+using PetStock.API.IAM.Infrastructure.Pipeline.Middleware.Attributes;
+using PetStock.API.IAM.Infrastructure.Pipeline.Middleware.Extensions;
 using PetStock.API.Resources;
 using PetStock.API.Shared.Domain.Repositories;
 using PetStock.API.Shared.Infrastructure.Interfaces.ASP.Configuration;
@@ -66,7 +72,11 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddLocalization();
 
 // Controllers with kebab-case routes and translated validation messages
-builder.Services.AddControllers(options => options.Conventions.Add(new KebabCaseRouteNamingConvention()))
+builder.Services.AddControllers(options =>
+{
+    options.Conventions.Add(new KebabCaseRouteNamingConvention());
+    options.Filters.Add(new AuthorizeAttribute());
+})
     .AddDataAnnotationsLocalization(options =>
         options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)))
     .ConfigureApiBehaviorOptions(options =>
@@ -148,6 +158,10 @@ builder.Services.AddScoped<IUserQueryService, UserQueryService>();
 builder.Services.AddScoped<ISessionRepository, SessionRepository>();
 builder.Services.AddScoped<ISessionCommandService, SessionCommandService>();
 builder.Services.AddScoped<ISessionQueryService, SessionQueryService>();
+
+builder.Services.Configure<TokenSettings>(builder.Configuration.GetSection("TokenSettings"));
+builder.Services.AddScoped<IHashingService, HashingService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
 
 
 // Profiles
@@ -239,6 +253,8 @@ app.UseRequestLocalization(localizationOptions);
 app.UseCors("AllowAllPolicy");
 
 app.UseHttpsRedirection();
+
+app.UseRequestAuthorization();
 
 app.UseAuthorization();
 

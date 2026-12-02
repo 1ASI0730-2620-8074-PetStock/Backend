@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PetStock.API.IAM.Application.Errors;
+using PetStock.API.IAM.Application.Internal.OutboundServices;
 using PetStock.API.IAM.Application.Services;
 using PetStock.API.IAM.Domain.Model.Aggregates;
 using PetStock.API.IAM.Domain.Model.Commands;
@@ -12,11 +13,15 @@ namespace PetStock.API.IAM.Application.Internal.CommandServices;
 public class UserCommandService(
     IUserRepository userRepository,
     IUnitOfWork unitOfWork,
+    IHashingService hashingService,
     ILogger<UserCommandService> logger)
     : IUserCommandService
 {
     public async Task<Result<User, CreateUserError>> Handle(CreateUserCommand command, CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(command.Password))
+            return new Result<User, CreateUserError>.Failure(CreateUserError.InvalidUserData);
+
         var existingUser = await userRepository.FindByEmailAsync(command.Email.Trim().ToLower(), cancellationToken);
         if (existingUser is not null)
         {
@@ -26,7 +31,8 @@ public class UserCommandService(
 
         try
         {
-            var user = new User(command);
+            var hashedCommand = command with { Password = hashingService.HashPassword(command.Password) };
+            var user = new User(hashedCommand);
             await userRepository.AddAsync(user, cancellationToken);
             await unitOfWork.CompleteAsync(cancellationToken);
             return new Result<User, CreateUserError>.Success(user);
