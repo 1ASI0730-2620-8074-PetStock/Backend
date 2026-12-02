@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PetStock.API.IAM.Application.Errors;
+using PetStock.API.IAM.Application.Internal.OutboundServices;
 using PetStock.API.IAM.Application.Services;
 using PetStock.API.IAM.Domain.Model.Aggregates;
 using PetStock.API.IAM.Domain.Model.Commands;
@@ -13,13 +14,17 @@ public class SessionCommandService(
     IUserRepository userRepository,
     ISessionRepository sessionRepository,
     IUnitOfWork unitOfWork,
+    IHashingService hashingService,
+    ITokenService tokenService,
     ILogger<SessionCommandService> logger)
     : ISessionCommandService
 {
     public async Task<Result<Session, SignInError>> Handle(SignInCommand command, CancellationToken cancellationToken = default)
     {
         var user = await userRepository.FindByEmailAsync(command.Email.Trim().ToLower(), cancellationToken);
-        if (user is null || user.Password != command.Password)
+        if (user is null || string.IsNullOrWhiteSpace(command.Password) ||
+            user.Password.Length != 60 || !user.Password.StartsWith("$2", StringComparison.Ordinal) ||
+            !hashingService.VerifyPassword(command.Password, user.Password))
         {
             logger.LogWarning("Invalid sign in for email {Email}", command.Email);
             return new Result<Session, SignInError>.Failure(SignInError.InvalidCredentials);
@@ -27,10 +32,9 @@ public class SessionCommandService(
 
         try
         {
-            var createSessionCommand = new CreateSessionCommand(
-                user.Id,
-                Guid.NewGuid().ToString(),
-                DateTimeOffset.UtcNow.AddHours(8));
+            var expiresAt = DateTimeOffset.UtcNow.AddHours(8);
+            var token = tokenService.GenerateToken(user, expiresAt.UtcDateTime);
+            var createSessionCommand = new CreateSessionCommand(user.Id, token, expiresAt);
             var session = new Session(createSessionCommand);
             await sessionRepository.AddAsync(session, cancellationToken);
             await unitOfWork.CompleteAsync(cancellationToken);
