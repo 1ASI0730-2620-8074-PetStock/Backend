@@ -32,7 +32,7 @@ public partial class Supplier
     public string CompanyName { get; private set; }
     public string ContactName { get; private set; }
 
-    /// <summary>Phone used for WhatsApp orders.</summary>
+    /// <summary>Contact phone of the supplier, used to place restock orders by phone.</summary>
     public string Phone { get; private set; }
 
     public string Email { get; private set; }
