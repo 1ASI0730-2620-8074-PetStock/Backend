@@ -1,3 +1,4 @@
+using PetStock.API.IAM.Infrastructure.Pipeline.Middleware.Attributes;
 using System.Net.Mime;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
@@ -20,6 +21,7 @@ public class SessionsController(
     : ControllerBase
 {
     [HttpPost]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(SessionResource), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
